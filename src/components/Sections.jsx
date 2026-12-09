@@ -308,7 +308,7 @@ const SHOTS = [
   ['nails', 'Nail care', ''],
   ['stylist', 'Blow-dry finish', ''],
   ['shave', 'Shave & beard', 'tall'],
-  ['salon-light', 'Salon style', 'wide'],
+  ['foot-spa', 'Pedicure & foot care', 'wide'],
   ['barber-dryer', 'Styling', ''],
   ['spa', 'Spa care', ''],
 ]
