@@ -1,64 +1,122 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Icon from './Icons.jsx'
 import { Reveal } from './Sections.jsx'
-import { GROUPS } from '../data/services.js'
+import { MENU, WHO_LABEL, rupees, serviceLabel } from '../data/menu.js'
 import { SITE, tel } from '../data/site.js'
 
-// Service list by category. No prices are published yet: each card says "Ask for price".
-// A service with a `price` field in data/services.js shows it instead.
-export default function Menu() {
-  const [tab, setTab] = useState(GROUPS[0].id)
-  const group = GROUPS.find((g) => g.id === tab) || GROUPS[0]
+function Price({ v }) {
+  return v == null ? <span className="rp ask">Ask</span> : <span className="rp">{rupees(v)}</span>
+}
 
-  // Other sections can jump straight to a category.
+// Rate card: Ladies / Gents, by category, with search. Every row books that service.
+export default function Menu() {
+  const [who, setWho] = useState('ladies')
+  const [cat, setCat] = useState('hair')
+  const [q, setQ] = useState('')
+
+  const cats = MENU[who]
+  const active = cats.find((c) => c.id === cat) || cats[0]
+  const term = q.trim().toLowerCase()
+
+  // Other sections can switch the menu or jump to a category.
   useEffect(() => {
-    const on = (e) => GROUPS.some((g) => g.id === e.detail) && setTab(e.detail)
-    window.addEventListener('pick-group', on)
-    return () => window.removeEventListener('pick-group', on)
+    const onWho = (e) => MENU[e.detail] && (setWho(e.detail), setQ(''))
+    const onCat = (e) => setCat(e.detail)
+    window.addEventListener('pick-menu', onWho)
+    window.addEventListener('pick-cat', onCat)
+    return () => {
+      window.removeEventListener('pick-menu', onWho)
+      window.removeEventListener('pick-cat', onCat)
+    }
   }, [])
 
-  const book = (service) => window.dispatchEvent(new CustomEvent('pick-service', { detail: { service } }))
+  const sections = useMemo(() => {
+    if (!term) return active.sections
+    // Searching looks across every category of the chosen menu.
+    return cats
+      .flatMap((c) => c.sections)
+      .map((s) => {
+        const titleHit = s.title.toLowerCase().includes(term)
+        const items = titleHit ? s.items : s.items.filter((i) => `${i.name} ${i.note || ''}`.toLowerCase().includes(term))
+        return { ...s, items }
+      })
+      .filter((s) => s.items.length)
+  }, [term, active, cats])
+
+  const book = (s, i) => () => window.dispatchEvent(new CustomEvent('pick-service', { detail: { who, service: serviceLabel(s, i) } }))
 
   return (
     <section className="section menu" id="menu">
       <div className="wrap">
         <Reveal className="head">
           <h2>Services &amp; rates</h2>
-          <p>Prices depend on the service, hair length and products. Call or WhatsApp us for a quote before you visit.</p>
+          <p>Every price listed, for ladies and gents. Prices are in ₹ and exclude GST and other taxes.</p>
         </Reveal>
 
         <div className="toolbar">
-          <div className="seg" role="tablist" aria-label="Service category">
-            {GROUPS.map((g) => (
-              <button key={g.id} role="tab" aria-selected={tab === g.id} className={tab === g.id ? 'on' : ''} onClick={() => setTab(g.id)}>
-                {g.title}
+          <div className="seg" role="tablist" aria-label="Menu for">
+            {Object.keys(MENU).map((k) => (
+              <button key={k} role="tab" aria-selected={who === k} className={who === k ? 'on' : ''} onClick={() => (setWho(k), setQ(''))}>
+                {WHO_LABEL[k]}
               </button>
             ))}
           </div>
-          <p className="blurb">{group.blurb}</p>
+          <label className="search">
+            <Icon name="search" size={18} />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${WHO_LABEL[who].toLowerCase()} services…`} aria-label="Search services" />
+          </label>
         </div>
 
-        <div className="items" key={group.id}>
-          {group.services.map((s) => (
-            <article key={s.name} className="item">
-              <div className="item-top">
-                <div>
-                  <h4>{s.name}</h4>
-                  <em>{s.text}</em>
-                </div>
-                <a href="#book" className="bk" onClick={() => book(`${group.title} — ${s.name}`)}>
-                  Book <Icon name="arrow" size={14} />
-                </a>
-              </div>
-              <div className="price">
-                {s.price ? <b>{s.price}</b> : <b className="ask">Ask for price</b>}
-              </div>
-            </article>
-          ))}
-        </div>
+        {!term && (
+          <div className="cats" role="tablist" aria-label="Category">
+            {cats.map((c) => (
+              <button key={c.id} role="tab" aria-selected={active.id === c.id} className={active.id === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>
+                {c.title}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {sections.length === 0 ? (
+          <p className="empty">
+            Nothing matches “{q}”. Try another word, or call <a href={tel(SITE.phone)}>{SITE.phone}</a>.
+          </p>
+        ) : (
+          <div className="rgrid" key={`${who}-${term ? 'q' : active.id}`}>
+            {sections.map((s) => (
+              <article key={s.id} className="rsec" style={{ '--n': s.cols ? s.cols.length : 1 }}>
+                <h3>{s.title}</h3>
+                {s.note && <p className="rnote">{s.note}</p>}
+                <ul className="rlist">
+                  {s.cols && (
+                    <li className="rhead" aria-hidden="true">
+                      <span />
+                      {s.cols.map((c) => (
+                        <span key={c}>{c}</span>
+                      ))}
+                    </li>
+                  )}
+                  {s.items.map((i, idx) => (
+                    <li key={`${i.name}-${i.note || ''}-${idx}`}>
+                      <a href="#book" className={`ri ${s.cols ? 'cols' : ''}`} onClick={book(s, i)} title="Book this service">
+                        <span className="rn">
+                          {i.name}
+                          {i.note && <small>{i.note}</small>}
+                        </span>
+                        {i.prices.map((p, k) => (
+                          <Price key={k} v={p} />
+                        ))}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        )}
 
         <p className="fine">
-          For a quote, call <a href={tel(SITE.phone)}>{SITE.phone}</a>
+          Tap any row to book it. Prices exclude GST and other taxes. For a quote, call <a href={tel(SITE.phone)}>{SITE.phone}</a>
           {SITE.whatsapp && (
             <>
               {' '}

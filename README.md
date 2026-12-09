@@ -23,14 +23,15 @@ It also deploys as-is to Netlify, Cloudflare Pages or GitHub Pages (any static h
 | What | Where |
 | --- | --- |
 | Phone, WhatsApp, address, hours, Google rating, review link | `src/data/site.js` |
-| Services and descriptions (add `price: 'From ₹500'` to show a price) | `src/data/services.js` |
+| Rate cards: services and prices for ladies and gents | `src/data/menu.js` |
 | Colours | CSS variables at the top of `src/styles.css` |
 | Photos | `public/img/` (replace files, keep the same names) |
-| Logo | `src/components/Logo.jsx` and `public/logo.svg` |
+| Logo | `public/logo.webp` (also `favicon.png`, `apple-touch-icon.png`); it is cut out of a photo of the salon's sign, so swap in the original artwork if the salon has it |
 
 ## Things to confirm with the salon
 
-- **Prices.** The salon's Justdial listing shows "Ask for price" for every service, so no rates are published. Add them in `services.js` when available.
+- **Prices.** Taken from the salon's Women's and Men's rate cards (all prices exclude GST and other taxes). Edit `src/data/menu.js` when rates change. The ladies' normal-wax *Bikini* price is printed as "₹000" on the card, so it shows as "Ask".
+- **Address.** The site uses the address printed on the rate cards (Building No. 5, Belathur Colony, Junior Govt. College Road). Google and Justdial show a slightly different wording (Shop No. 5, 1st Floor, 53, Chikkathayamma Post, near SMD Altezz); the map pin follows Google.
 - **WhatsApp number.** Booking requests open WhatsApp to `919540976380` (the salon's listed phone). Change `whatsapp` in `site.js` if bookings should go to a different number.
 - **Opening hours.** Google and Justdial show different timings; the page says 9 AM – 9 PM and asks visitors to call to confirm.
 - **Photos.** The photos in `public/img/` are free-licence Unsplash stock images used as placeholders. Replace them with real photos of the salon.

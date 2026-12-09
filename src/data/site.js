@@ -5,8 +5,9 @@ export const SITE = {
   phone: '095409 76380', // shown as written; tap-to-call dials it as +91 95409 76380
   whatsapp: '919540976380', // digits only with country code; booking requests are sent here
   email: '',
-  address: 'Shop No. 5, 1st Floor, 53, Chikkathayamma Post, near SMD Altezz, Belatur Colony, Kadugodi, Bengaluru, Karnataka 560067',
-  addressShort: 'Belatur Colony, Kadugodi, Bengaluru',
+  // As printed on the salon's own rate cards.
+  address: 'Building No. 5, Belathur Colony, Junior Govt. College Road, Kadugodi Post, Bengaluru, Karnataka 560067',
+  addressShort: 'Belathur Colony, Kadugodi, Bengaluru',
   hoursSummary: 'Open until 9 PM',
   hours: [['Timings', '9:00 AM – 9:00 PM (please call to confirm)']],
   instagram: '', // full URL

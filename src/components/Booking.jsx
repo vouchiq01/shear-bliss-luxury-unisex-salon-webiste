@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icons.jsx'
 import { Reveal } from './Sections.jsx'
-import { GROUPS } from '../data/services.js'
+import { MENU, WHO_LABEL, serviceLabel } from '../data/menu.js'
 import { SITE, tel } from '../data/site.js'
 
 const TIMES = [
@@ -19,7 +19,7 @@ const todayStr = () => {
 const prettyDate = (s) =>
   new Date(`${s}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 
-const empty = { name: '', phone: '', for_whom: 'Ladies', service: '', date: '', time: '', notes: '' }
+const empty = { name: '', phone: '', for_whom: 'ladies', service: '', date: '', time: '', notes: '' }
 
 // The request is sent to the salon as a WhatsApp message, so no server is needed.
 function waLink(f) {
@@ -28,7 +28,7 @@ function waLink(f) {
     '',
     `Name: ${f.name}`,
     `Phone: ${f.phone}`,
-    `For: ${f.for_whom}`,
+    `For: ${WHO_LABEL[f.for_whom]}`,
     `Service: ${f.service}`,
     `Date: ${prettyDate(f.date)}`,
     `Time: ${f.time}`,
@@ -41,17 +41,17 @@ export default function Booking() {
   const [f, setF] = useState(empty)
   const [sent, setSent] = useState(null) // the WhatsApp link once a request is prepared
 
-  // "Book" buttons in the service list pre-select that service.
+  // Tapping a row in the rate card pre-selects that audience and service.
   useEffect(() => {
     const on = (e) => {
       setSent(null)
-      setF((p) => ({ ...p, service: e.detail.service }))
+      setF((p) => ({ ...p, for_whom: e.detail.who || p.for_whom, service: e.detail.service }))
     }
     window.addEventListener('pick-service', on)
     return () => window.removeEventListener('pick-service', on)
   }, [])
 
-  const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }))
+  const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value, ...(k === 'for_whom' ? { service: '' } : {}) }))
 
   function submit(e) {
     e.preventDefault()
@@ -60,6 +60,8 @@ export default function Booking() {
     setSent(url)
     setF(empty)
   }
+
+  const sections = MENU[f.for_whom].flatMap((c) => c.sections)
 
   return (
     <section className="section book" id="book">
@@ -93,9 +95,9 @@ export default function Booking() {
           ) : (
             <>
               <div className="seg full" role="radiogroup" aria-label="Booking for">
-                {['Ladies', 'Gents'].map((l) => (
-                  <button type="button" key={l} role="radio" aria-checked={f.for_whom === l} className={f.for_whom === l ? 'on' : ''} onClick={() => set('for_whom')({ target: { value: l } })}>
-                    {l}
+                {Object.keys(MENU).map((k) => (
+                  <button type="button" key={k} role="radio" aria-checked={f.for_whom === k} className={f.for_whom === k ? 'on' : ''} onClick={() => set('for_whom')({ target: { value: k } })}>
+                    {WHO_LABEL[k]}
                   </button>
                 ))}
               </div>
@@ -115,10 +117,12 @@ export default function Booking() {
                 Service
                 <select required value={f.service} onChange={set('service')}>
                   <option value="" disabled>Choose a service…</option>
-                  {GROUPS.map((g) => (
-                    <optgroup key={g.id} label={g.title}>
-                      {g.services.map((s) => (
-                        <option key={s.name} value={`${g.title} — ${s.name}`}>{s.name}</option>
+                  {sections.map((s) => (
+                    <optgroup key={s.id} label={s.title}>
+                      {s.items.map((i) => (
+                        <option key={serviceLabel(s, i)} value={serviceLabel(s, i)}>
+                          {i.name}{i.note ? ` (${i.note})` : ''}
+                        </option>
                       ))}
                     </optgroup>
                   ))}
