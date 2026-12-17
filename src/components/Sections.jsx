@@ -394,6 +394,12 @@ export function Contact() {
                 <b>Phone</b>
                 <p>
                   <a href={tel(SITE.phone)}>{SITE.phone}</a>
+                  {SITE.phone2 && (
+                    <>
+                      <br />
+                      <a href={tel(SITE.phone2)}>{SITE.phone2}</a>
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -464,6 +470,12 @@ export function Footer() {
           <p>{SITE.address}</p>
           <p>
             <a href={tel(SITE.phone)}>{SITE.phone}</a>
+            {SITE.phone2 && (
+              <>
+                {' · '}
+                <a href={tel(SITE.phone2)}>{SITE.phone2}</a>
+              </>
+            )}
           </p>
         </div>
         <nav aria-label="Footer">
