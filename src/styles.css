@@ -464,3 +464,95 @@ img.logo-mark { object-fit: contain; border-radius: 50%; filter: drop-shadow(0 3
   .rsec { padding: 16px 12px 8px; }
   .rsec h3 { font-size: 22px; }
 }
+
+/* rate group headings are buttons so they can collapse on phones; on larger screens they look like plain headings */
+.rsec h3 button { all: unset; box-sizing: border-box; display: block; width: 100%; }
+@media (min-width: 621px) { .rsec h3 button { pointer-events: none; } }
+
+/* ---------- phone layout ---------- */
+@media (max-width: 620px) {
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+
+  .tb-addr { display: none !important; }
+  .topbar-in { justify-content: space-between; flex-wrap: nowrap; gap: 8px; padding: 7px 0; font-size: 12.5px; }
+  .topbar-in > * { gap: 6px; white-space: nowrap; }
+  .nav-in { height: 64px; }
+  .links { top: 64px; }
+  .nav .brand { gap: 10px; }
+  .nav .brand img.logo-mark { width: 42px; height: 42px; }
+  html { scroll-padding-top: 72px; }
+
+  /* hero: text sits on the photo, so headline and buttons are on the first screen */
+  .hero { display: block; padding: 34px 0 0; }
+  .hero-bg { position: absolute; inset: 0; height: auto; z-index: -1; }
+  .hero-bg img { object-position: 60% 30%; }
+  .hero-bg::after { background: linear-gradient(180deg, rgba(11, 31, 28, .72) 0%, rgba(11, 31, 28, .84) 55%, #0b1f1c 100%); }
+  .hero-in { padding: 0 0 4px; }
+  .hero-copy { gap: 14px; }
+  .kicker { font-size: 10.5px; letter-spacing: .08em; padding: 6px 12px; gap: 8px; }
+  .hero h1 { font-size: 36px; }
+  .lead { font-size: 15.5px; line-height: 1.55; }
+  .hero-cta { gap: 10px; margin-top: 2px; }
+  .hero-cta .btn { padding: 12px 20px; }
+  .stats { margin: 26px 16px 0; width: auto; transform: none; }
+  .stats > div { padding: 13px 6px; align-content: start; }
+  .stats b { font-size: 26px; }
+  .stats span { font-size: 11.5px; line-height: 1.3; }
+  .marquee-wrap { margin-top: 10px; padding: 16px 0; }
+
+  .section { padding: 42px 0; }
+
+  /* ladies / gents side by side */
+  .split { grid-template-columns: 1fr 1fr; }
+  .pane { min-height: 210px; padding: 16px 12px; }
+  .pane h3 { font-size: 30px; }
+  .pane p { display: none; }
+  .more { font-size: 12.5px; padding: 7px 11px; gap: 5px; line-height: 1.25; margin-top: 2px; }
+  .more svg { display: none; }
+
+  /* rates: one group open at a time */
+  .rgrid { gap: 10px; }
+  .rsec { padding: 4px 12px; backdrop-filter: none; }
+  .rsec.open { padding-bottom: 8px; }
+  .rsec h3 { font-size: 20px; margin: 0; }
+  .rsec h3 button { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 6px; min-height: 48px; cursor: pointer; line-height: 1.25; }
+  .rsec h3 button::after { content: '+'; font-family: var(--body); font-size: 26px; line-height: 1; color: #f3dc9c; }
+  .rsec.open h3 button::after { content: '\2212'; }
+  .rsec:not(.open) .rlist, .rsec:not(.open) .rnote { display: none; }
+  .rhead, .ri { gap: 6px; grid-template-columns: minmax(0, 1fr) repeat(var(--n, 1), minmax(50px, auto)); }
+  .rhead { font-size: 10px; letter-spacing: .02em; padding: 2px 6px 6px; }
+  .ri { padding: 10px 6px; }
+  .ri:hover, .ri:focus-visible { transform: none; }
+  .rn { font-size: 15px; }
+  .rp { font-size: 17px; }
+  .fine { font-size: 13px; margin-top: 18px; }
+
+  /* gallery: even two-column grid */
+  .mosaic { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; }
+  .shot, .shot.tall, .shot.wide { grid-row: auto; grid-column: auto; aspect-ratio: 1; }
+
+  .about-img img { aspect-ratio: 16 / 10; }
+
+  /* booking: straight to the form */
+  .book-copy { gap: 10px; }
+  .book-copy .ticks, .book-copy .btn-light { display: none; }
+  .book-in { gap: 20px; }
+
+  .foot-in nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  .stickybar { grid-auto-columns: auto; grid-template-columns: 1fr 1.35fr 1.2fr; gap: 8px; padding: 9px 10px calc(9px + env(safe-area-inset-bottom)); }
+  .stickybar .btn { padding: 11px 4px; gap: 6px; font-size: 14px; min-width: 0; }
+}
+@media (max-width: 359px) {
+  .stickybar .btn svg { display: none; }
+  .topbar-in { font-size: 11.5px; }
+}
+
+/* multi-price rows: fixed columns so prices line up under their headings */
+.rhead, .ri.cols { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 62px); gap: 6px; }
+.ri.cols .rp { font-size: 17px; }
+@media (max-width: 620px) {
+  .rhead, .ri.cols { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 54px); gap: 4px; }
+  .rhead { font-size: 9px; letter-spacing: 0; }
+  .ri.cols .rp { font-size: 15.5px; }
+}

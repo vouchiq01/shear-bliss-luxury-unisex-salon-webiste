@@ -13,6 +13,8 @@ export default function Menu() {
   const [who, setWho] = useState('ladies')
   const [cat, setCat] = useState('hair')
   const [q, setQ] = useState('')
+  // On phones each rate group is collapsible (CSS only hides rows below 620px). `null` = first group open.
+  const [openId, setOpenId] = useState(null)
 
   const cats = MENU[who]
   const active = cats.find((c) => c.id === cat) || cats[0]
@@ -43,6 +45,12 @@ export default function Menu() {
       .filter((s) => s.items.length)
   }, [term, active, cats])
 
+  const isOpen = (s, n) => {
+    if (term || openId === s.id) return true
+    if (openId === '') return false
+    return n === 0 && !sections.some((x) => x.id === openId)
+  }
+
   const book = (s, i) => () => window.dispatchEvent(new CustomEvent('pick-service', { detail: { who, service: serviceLabel(s, i) } }))
 
   return (
@@ -70,7 +78,7 @@ export default function Menu() {
         {!term && (
           <div className="cats" role="tablist" aria-label="Category">
             {cats.map((c) => (
-              <button key={c.id} role="tab" aria-selected={active.id === c.id} className={active.id === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>
+              <button key={c.id} role="tab" aria-selected={active.id === c.id} className={active.id === c.id ? 'on' : ''} onClick={() => (setCat(c.id), setOpenId(null))}>
                 {c.title}
               </button>
             ))}
@@ -83,9 +91,13 @@ export default function Menu() {
           </p>
         ) : (
           <div className="rgrid" key={`${who}-${term ? 'q' : active.id}`}>
-            {sections.map((s) => (
-              <article key={s.id} className="rsec" style={{ '--n': s.cols ? s.cols.length : 1 }}>
-                <h3>{s.title}</h3>
+            {sections.map((s, idx0) => (
+              <article key={s.id} className={`rsec ${isOpen(s, idx0) ? 'open' : ''}`} style={{ '--n': s.cols ? s.cols.length : 1 }}>
+                <h3>
+                  <button type="button" aria-expanded={isOpen(s, idx0)} onClick={() => setOpenId(isOpen(s, idx0) ? '' : s.id)}>
+                    {s.title}
+                  </button>
+                </h3>
                 {s.note && <p className="rnote">{s.note}</p>}
                 <ul className="rlist">
                   {s.cols && (

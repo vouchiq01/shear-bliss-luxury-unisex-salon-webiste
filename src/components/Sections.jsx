@@ -102,7 +102,7 @@ export function TopBar() {
   return (
     <div className="topbar">
       <div className="wrap topbar-in">
-        <span>
+        <span className="tb-addr">
           <Icon name="pin" size={15} /> {SITE.addressShort}
         </span>
         {SITE.hoursSummary && (
@@ -493,12 +493,15 @@ export function Footer() {
   )
 }
 
-// Mobile-only bar: the two things visitors want most.
+// Mobile-only bar: the things visitors want most.
 export function StickyBar() {
   return (
     <div className="stickybar">
       <a href={tel(SITE.phone)} className="btn btn-ghost">
         <Icon name="phone" size={18} /> Call
+      </a>
+      <a href={mapsLink()} className="btn btn-ghost" target="_blank" rel="noreferrer noopener">
+        <Icon name="pin" size={18} /> Directions
       </a>
       <a href="#book" className="btn btn-gold">
         Book now
