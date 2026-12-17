@@ -556,3 +556,9 @@ img.logo-mark { object-fit: contain; border-radius: 50%; filter: drop-shadow(0 3
   .rhead { font-size: 9px; letter-spacing: 0; }
   .ri.cols .rp { font-size: 15.5px; }
 }
+
+/* swipe rows scroll sideways only, so a vertical swipe on them scrolls the page */
+@media (max-width: 620px) {
+  .cards, .cats { overflow-y: hidden; }
+  .js .cards .reveal.from-up { transform: none; }
+}
